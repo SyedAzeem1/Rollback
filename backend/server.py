@@ -494,7 +494,7 @@ async def game_history(user: User = Depends(get_current_user)):
 async def get_daily_missions(user: User = Depends(get_current_user)):
     today = datetime.utcnow().strftime('%Y-%m-%d')
     missions = await db.missions.find({"user_id": user.id, "date": today}).to_list(100)
-    return missions
+    return serialize_doc(missions)
 
 # ==================== REFERRAL ROUTES ====================
 
