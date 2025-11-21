@@ -295,12 +295,12 @@ async def verify_otp(request: VerifyOTPRequest):
 @api_router.get("/user/profile")
 async def get_profile(user: User = Depends(get_current_user)):
     user_data = await db.users.find_one({"id": user.id})
-    return user_data
+    return serialize_doc(user_data)
 
 @api_router.get("/user/transactions")
 async def get_transactions(user: User = Depends(get_current_user)):
     transactions = await db.transactions.find({"user_id": user.id}).sort("timestamp", -1).limit(50).to_list(50)
-    return transactions
+    return serialize_doc(transactions)
 
 # ==================== WALLET ROUTES ====================
 
