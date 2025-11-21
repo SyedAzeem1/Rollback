@@ -486,7 +486,7 @@ async def spin_wheel(request: SpinWheelRequest, user: User = Depends(get_current
 @api_router.get("/game/history")
 async def game_history(user: User = Depends(get_current_user)):
     games = await db.games.find({"user_id": user.id}).sort("timestamp", -1).limit(50).to_list(50)
-    return games
+    return serialize_doc(games)
 
 # ==================== MISSION ROUTES ====================
 
