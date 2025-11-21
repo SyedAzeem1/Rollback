@@ -506,7 +506,7 @@ async def get_referral_stats(user: User = Depends(get_current_user)):
         "referral_code": user.referral_code,
         "total_referrals": len(referrals),
         "total_earned": total_earned,
-        "referrals": referrals
+        "referrals": serialize_doc(referrals)
     }
 
 # ==================== STATS ROUTES ====================
