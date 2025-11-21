@@ -153,7 +153,7 @@ export default function Profile() {
 
       {/* Menu Options */}
       <View style={styles.section}>
-        <TouchableOpacity style={styles.menuItem}>
+        <TouchableOpacity style={styles.menuItem} onPress={() => router.push('/legal/terms')}>
           <View style={styles.menuItemLeft}>
             <Ionicons name="document-text" size={24} color={COLORS.gray} />
             <Text style={styles.menuItemText}>Terms & Conditions</Text>
@@ -161,7 +161,7 @@ export default function Profile() {
           <Ionicons name="chevron-forward" size={24} color={COLORS.gray} />
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.menuItem}>
+        <TouchableOpacity style={styles.menuItem} onPress={() => router.push('/legal/privacy')}>
           <View style={styles.menuItemLeft}>
             <Ionicons name="shield-checkmark" size={24} color={COLORS.gray} />
             <Text style={styles.menuItemText}>Privacy Policy</Text>
@@ -169,7 +169,7 @@ export default function Profile() {
           <Ionicons name="chevron-forward" size={24} color={COLORS.gray} />
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.menuItem}>
+        <TouchableOpacity style={styles.menuItem} onPress={() => router.push('/legal/help')}>
           <View style={styles.menuItemLeft}>
             <Ionicons name="help-circle" size={24} color={COLORS.gray} />
             <Text style={styles.menuItemText}>Help & Support</Text>
@@ -177,7 +177,7 @@ export default function Profile() {
           <Ionicons name="chevron-forward" size={24} color={COLORS.gray} />
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.menuItem}>
+        <TouchableOpacity style={styles.menuItem} onPress={() => router.push('/legal/about')}>
           <View style={styles.menuItemLeft}>
             <Ionicons name="information-circle" size={24} color={COLORS.gray} />
             <Text style={styles.menuItemText}>About RollBack</Text>
