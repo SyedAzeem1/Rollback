@@ -288,7 +288,7 @@ async def verify_otp(request: VerifyOTPRequest):
     await initialize_daily_missions(user_data['id'])
     
     token = create_token(user_data['id'])
-    return {"success": True, "token": token, "user": user_data}
+    return {"success": True, "token": token, "user": serialize_doc(user_data)}
 
 # ==================== USER ROUTES ====================
 
