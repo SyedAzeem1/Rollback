@@ -1,247 +1,268 @@
 {
-  "total": 34,
-  "passed": 22,
-  "failed": 12,
-  "success_rate": 64.70588235294117,
-  "duration": 2.7851157188415527,
+  "total": 37,
+  "passed": 29,
+  "failed": 8,
+  "success_rate": 78.37837837837837,
+  "duration": 2.789463996887207,
   "results": [
     {
       "test": "Login Phone 9876543210",
       "success": true,
       "message": "OTP request successful",
       "details": null,
-      "timestamp": "2025-11-21T21:03:27.746914"
+      "timestamp": "2025-11-21T21:04:40.660277"
     },
     {
       "test": "Login Phone 9876543211",
       "success": true,
       "message": "OTP request successful",
       "details": null,
-      "timestamp": "2025-11-21T21:03:27.788166"
+      "timestamp": "2025-11-21T21:04:40.704154"
     },
     {
       "test": "Login Phone 9876543212",
       "success": true,
       "message": "OTP request successful",
       "details": null,
-      "timestamp": "2025-11-21T21:03:27.832042"
+      "timestamp": "2025-11-21T21:04:40.782279"
     },
     {
       "test": "OTP Verify 9876543210",
       "success": true,
       "message": "User created/logged in, token received",
       "details": null,
-      "timestamp": "2025-11-21T21:03:27.940693"
+      "timestamp": "2025-11-21T21:04:40.827150"
     },
     {
       "test": "OTP Verify 9876543211",
       "success": true,
       "message": "User created/logged in, token received",
       "details": null,
-      "timestamp": "2025-11-21T21:03:27.983299"
+      "timestamp": "2025-11-21T21:04:40.908232"
     },
     {
       "test": "OTP Verify 9876543212",
       "success": true,
       "message": "User created/logged in, token received",
       "details": null,
-      "timestamp": "2025-11-21T21:03:28.029345"
+      "timestamp": "2025-11-21T21:04:40.949818"
     },
     {
       "test": "Referral Signup",
       "success": true,
       "message": "User signed up with referral code 898QM8RA",
       "details": null,
-      "timestamp": "2025-11-21T21:03:28.142606"
+      "timestamp": "2025-11-21T21:04:41.028925"
     },
     {
       "test": "Profile 9876543210",
-      "success": false,
-      "message": "Profile request failed",
-      "details": "Connection failed",
-      "timestamp": "2025-11-21T21:03:28.205379"
+      "success": true,
+      "message": "Profile data retrieved successfully",
+      "details": null,
+      "timestamp": "2025-11-21T21:04:41.074603"
     },
     {
       "test": "Transactions 9876543210",
       "success": true,
-      "message": "Retrieved 0 transactions",
+      "message": "Retrieved 14 transactions",
       "details": null,
-      "timestamp": "2025-11-21T21:03:28.244300"
+      "timestamp": "2025-11-21T21:04:41.115455"
     },
     {
       "test": "Profile 9876543211",
-      "success": false,
-      "message": "Profile request failed",
-      "details": "Connection failed",
-      "timestamp": "2025-11-21T21:03:28.289166"
+      "success": true,
+      "message": "Profile data retrieved successfully",
+      "details": null,
+      "timestamp": "2025-11-21T21:04:41.155476"
     },
     {
       "test": "Transactions 9876543211",
       "success": true,
       "message": "Retrieved 0 transactions",
       "details": null,
-      "timestamp": "2025-11-21T21:03:28.330802"
+      "timestamp": "2025-11-21T21:04:41.193625"
     },
     {
       "test": "Deposit \u20b910",
       "success": true,
-      "message": "Deposit successful, new balance: \u20b91010.0",
+      "message": "Deposit successful, new balance: \u20b96700.5",
       "details": null,
-      "timestamp": "2025-11-21T21:03:28.406897"
+      "timestamp": "2025-11-21T21:04:41.233917"
     },
     {
       "test": "Deposit \u20b9500",
       "success": true,
-      "message": "Deposit successful, new balance: \u20b91510.0",
+      "message": "Deposit successful, new balance: \u20b97200.5",
       "details": null,
-      "timestamp": "2025-11-21T21:03:28.444241"
+      "timestamp": "2025-11-21T21:04:41.270714"
     },
     {
       "test": "Deposit \u20b95000",
       "success": true,
-      "message": "Deposit successful, new balance: \u20b96510.0",
+      "message": "Deposit successful, new balance: \u20b912200.5",
       "details": null,
-      "timestamp": "2025-11-21T21:03:28.488080"
+      "timestamp": "2025-11-21T21:04:41.349446"
     },
     {
       "test": "Invalid Deposit",
       "success": false,
       "message": "Should reject deposits below \u20b910",
       "details": "No response",
-      "timestamp": "2025-11-21T21:03:28.524604"
+      "timestamp": "2025-11-21T21:04:41.394156"
     },
     {
       "test": "Withdraw \u20b9100",
       "success": true,
-      "message": "Withdrawal successful, new balance: \u20b96410.0",
+      "message": "Withdrawal successful, new balance: \u20b912100.5",
       "details": null,
-      "timestamp": "2025-11-21T21:03:28.561340"
+      "timestamp": "2025-11-21T21:04:41.433691"
     },
     {
       "test": "Insufficient Balance Withdraw",
       "success": false,
       "message": "Should reject withdrawal with insufficient balance",
       "details": "No response",
-      "timestamp": "2025-11-21T21:03:28.600755"
+      "timestamp": "2025-11-21T21:04:41.513446"
     },
     {
       "test": "Double_Or_Down \u20b910",
       "success": true,
-      "message": "Game played - Result: loss, Payout: \u20b90, RBC: 10.0",
+      "message": "Game played - Result: win, Payout: \u20b919.5, RBC: 0",
       "details": null,
-      "timestamp": "2025-11-21T21:03:28.664252"
+      "timestamp": "2025-11-21T21:04:41.554690"
     },
     {
       "test": "Double_Or_Down \u20b950",
       "success": true,
-      "message": "Game played - Result: loss, Payout: \u20b90, RBC: 50.0",
+      "message": "Game played - Result: win, Payout: \u20b997.5, RBC: 0",
       "details": null,
-      "timestamp": "2025-11-21T21:03:28.705466"
+      "timestamp": "2025-11-21T21:04:41.596905"
     },
     {
       "test": "Double_Or_Down \u20b9100",
       "success": true,
       "message": "Game played - Result: win, Payout: \u20b9195.0, RBC: 0",
       "details": null,
-      "timestamp": "2025-11-21T21:03:28.749259"
+      "timestamp": "2025-11-21T21:04:41.637774"
     },
     {
       "test": "Skill_Battle \u20b910",
       "success": true,
-      "message": "Game played - Result: win, Payout: \u20b918.0, RBC: 0",
+      "message": "Game played - Result: loss, Payout: \u20b90, RBC: 10.0",
       "details": null,
-      "timestamp": "2025-11-21T21:03:28.789155"
+      "timestamp": "2025-11-21T21:04:41.675200"
     },
     {
       "test": "Skill_Battle \u20b950",
       "success": true,
       "message": "Game played - Result: loss, Payout: \u20b90, RBC: 50.0",
       "details": null,
-      "timestamp": "2025-11-21T21:03:28.832492"
+      "timestamp": "2025-11-21T21:04:41.717495"
     },
     {
       "test": "Skill_Battle \u20b9100",
       "success": true,
-      "message": "Game played - Result: win, Payout: \u20b9180.0, RBC: 0",
+      "message": "Game played - Result: loss, Payout: \u20b90, RBC: 100.0",
       "details": null,
-      "timestamp": "2025-11-21T21:03:28.871322"
+      "timestamp": "2025-11-21T21:04:41.756019"
     },
     {
       "test": "Invalid Stake",
       "success": false,
       "message": "Should reject stakes below \u20b910",
       "details": "No response",
-      "timestamp": "2025-11-21T21:03:28.908235"
+      "timestamp": "2025-11-21T21:04:41.793725"
     },
     {
       "test": "Game History",
-      "success": false,
-      "message": "Game history request failed",
-      "details": "Connection failed",
-      "timestamp": "2025-11-21T21:03:28.945393"
+      "success": true,
+      "message": "Retrieved 15 game records",
+      "details": null,
+      "timestamp": "2025-11-21T21:04:41.833124"
     },
     {
       "test": "Recovery Wheel Spin",
-      "success": true,
-      "message": "Wheel spun - Unlocked 14.2% (29.74 RBC)",
-      "details": null,
-      "timestamp": "2025-11-21T21:03:30.101880"
+      "success": false,
+      "message": "Wheel spin request failed",
+      "details": "Connection failed",
+      "timestamp": "2025-11-21T21:04:43.039614"
     },
     {
       "test": "Daily Spin Limit",
       "success": false,
       "message": "Should enforce daily spin limit",
       "details": "No response",
-      "timestamp": "2025-11-21T21:03:30.141843"
+      "timestamp": "2025-11-21T21:04:43.079557"
     },
     {
       "test": "Daily Missions",
-      "success": false,
-      "message": "Missions request failed",
-      "details": "Connection failed",
-      "timestamp": "2025-11-21T21:03:30.178976"
+      "success": true,
+      "message": "Retrieved 3 daily missions",
+      "details": null,
+      "timestamp": "2025-11-21T21:04:43.122356"
+    },
+    {
+      "test": "Mission play_games",
+      "success": true,
+      "message": "Progress: 3/3, Completed: True",
+      "details": null,
+      "timestamp": "2025-11-21T21:04:43.122390"
+    },
+    {
+      "test": "Mission win_games",
+      "success": true,
+      "message": "Progress: 1/1, Completed: True",
+      "details": null,
+      "timestamp": "2025-11-21T21:04:43.122395"
+    },
+    {
+      "test": "Mission login",
+      "success": true,
+      "message": "Progress: 1/1, Completed: True",
+      "details": null,
+      "timestamp": "2025-11-21T21:04:43.122399"
     },
     {
       "test": "Referral Stats 9876543210",
       "success": true,
       "message": "Code: GSO9R7WH, Referrals: 0, Earned: \u20b90",
       "details": null,
-      "timestamp": "2025-11-21T21:03:30.218817"
+      "timestamp": "2025-11-21T21:04:43.161122"
     },
     {
       "test": "Referral Stats 9876543211",
-      "success": false,
-      "message": "Referral stats request failed",
-      "details": "Connection failed",
-      "timestamp": "2025-11-21T21:03:30.259733"
+      "success": true,
+      "message": "Code: 898QM8RA, Referrals: 1, Earned: \u20b90.0",
+      "details": null,
+      "timestamp": "2025-11-21T21:04:43.203829"
     },
     {
       "test": "Vault Stats",
       "success": true,
-      "message": "Losses: \u20b9210.0, Unlocked: \u20b929.739053892471112, Locked: \u20b9180.2609461075289, RBC: 389.73905389247113, Unlock%: 14.2%",
+      "message": "Losses: \u20b9520.0, Unlocked: \u20b929.739053892471112, Locked: \u20b9490.26094610752887, RBC: 699.7390538924711, Unlock%: 5.7%",
       "details": null,
-      "timestamp": "2025-11-21T21:03:30.298888"
+      "timestamp": "2025-11-21T21:04:43.244418"
     },
     {
       "test": "Invalid OTP Length",
       "success": false,
       "message": "Should reject invalid OTP length",
       "details": "No response",
-      "timestamp": "2025-11-21T21:03:30.335251"
+      "timestamp": "2025-11-21T21:04:43.285227"
     },
     {
       "test": "Unauthorized Access",
       "success": false,
       "message": "Should reject unauthorized requests",
       "details": "No response",
-      "timestamp": "2025-11-21T21:03:30.374807"
+      "timestamp": "2025-11-21T21:04:43.329156"
     },
     {
       "test": "Invalid Game Type",
       "success": false,
       "message": "Should reject invalid game type",
       "details": "No response",
-      "timestamp": "2025-11-21T21:03:30.453923"
+      "timestamp": "2025-11-21T21:04:43.367535"
     }
   ]
 }
