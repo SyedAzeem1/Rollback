@@ -48,17 +48,17 @@ export default function Profile() {
       <div className="stats-grid">
         <div className="stat-card">
           <div className="stat-icon">🎮</div>
-          <div className="stat-value">0</div>
+          <div className="stat-value">{gamesPlayed}</div>
           <div className="stat-label">Games Played</div>
         </div>
         <div className="stat-card">
           <div className="stat-icon">🏆</div>
-          <div className="stat-value">0</div>
+          <div className="stat-value">{totalWins}</div>
           <div className="stat-label">Total Wins</div>
         </div>
         <div className="stat-card">
           <div className="stat-icon">💎</div>
-          <div className="stat-value">0</div>
+          <div className="stat-value">{demoRBC.toFixed(0)}</div>
           <div className="stat-label">RBC Earned</div>
         </div>
       </div>
