@@ -36,46 +36,48 @@ export default function Games() {
   const [isPlaying, setIsPlaying] = useState(false)
 
   const handlePlayGame = async (gameType: string) => {
-    if (!address || !chainId || !usdtConfig) {
-      toast.error('Please connect your wallet')
-      return
-    }
-
     const stakeAmount = parseFloat(stake)
-    if (stakeAmount < 1 || stakeAmount > 1000) {
+    
+    if (isNaN(stakeAmount) || stakeAmount < 1 || stakeAmount > 1000) {
       toast.error('Stake must be between 1 and 1000 USDT')
       return
     }
 
-    try {
-      const amount = parseUnits(stake, usdtConfig.decimals)
-
-      // Transfer USDT to treasury
-      writeContract({
-        address: usdtConfig.address,
-        abi: USDT_ABI,
-        functionName: 'transfer',
-        args: [TREASURY_ADDRESS as `0x${string}`, amount],
-      })
-
-      toast.loading('Processing transaction...')
-    } catch (error) {
-      console.error('Game play error:', error)
-      toast.error('Failed to play game')
+    if (stakeAmount > demoUSDT) {
+      toast.error('Insufficient balance! Add more test USDT from Demo Wallet')
+      return
     }
-  }
 
-  // Simulate game result when transaction confirms
-  if (isSuccess && !gameResult) {
-    const isWin = Math.random() > 0.5
-    const payout = isWin ? parseFloat(stake) * 1.95 : 0
-    const rbcEarned = isWin ? 0 : parseFloat(stake)
+    setIsPlaying(true)
+    toast.loading('Playing game...')
+
+    // Deduct stake first
+    deductDemoUSDT(stakeAmount)
+
+    // Simulate game delay
+    await new Promise(resolve => setTimeout(resolve, 2000))
+
+    // 70% house wins (30% player wins)
+    const isWin = Math.random() > 0.70
+    
+    let payout = 0
+    let rbcEarned = 0
+
+    if (isWin) {
+      // Player wins
+      payout = stakeAmount * (gameType === 'double_or_down' ? 1.95 : 1.8)
+      recordWin(payout)
+    } else {
+      // Player loses - convert to RBC
+      rbcEarned = stakeAmount
+      recordLoss(rbcEarned)
+    }
 
     setGameResult({
       result: isWin ? 'win' : 'loss',
       payout,
       rbcEarned,
-      stake: parseFloat(stake),
+      stake: stakeAmount,
     })
 
     toast.dismiss()
@@ -84,6 +86,9 @@ export default function Games() {
     } else {
       toast.success(`💪 ${rbcEarned.toFixed(2)} RBC added to your vault!`)
     }
+    
+    setIsPlaying(false)
+    setSelectedGame(null)
   }
 
   const formattedBalance = usdtBalance
