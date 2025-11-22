@@ -100,7 +100,7 @@ export default function Games() {
 
       <div className="balance-display">
         <span>Your USDT Balance:</span>
-        <strong>{parseFloat(formattedBalance).toFixed(2)} USDT</strong>
+        <strong>{formattedBalance} USDT</strong>
       </div>
 
       <div className="games-grid">
