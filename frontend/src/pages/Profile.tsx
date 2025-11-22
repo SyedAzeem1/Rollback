@@ -1,6 +1,7 @@
 import { useAccount, useDisconnect, useChainId } from 'wagmi'
 import { useNavigate } from 'react-router-dom'
 import { CHAIN_NAMES } from '../config/wagmi'
+import { useDemo } from '../hooks/useDemo'
 import './Profile.css'
 
 export default function Profile() {
@@ -8,6 +9,7 @@ export default function Profile() {
   const chainId = useChainId()
   const { disconnect } = useDisconnect()
   const navigate = useNavigate()
+  const { gamesPlayed, totalWins, demoRBC } = useDemo()
 
   const handleDisconnect = () => {
     disconnect()
