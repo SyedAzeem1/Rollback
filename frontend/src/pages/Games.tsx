@@ -11,6 +11,8 @@ export default function Games() {
   const [gameResult, setGameResult] = useState<any>(null)
   const [isPlaying, setIsPlaying] = useState(false)
 
+  const formattedBalance = demoUSDT.toFixed(2)
+
   const handlePlayGame = async (gameType: string) => {
     const stakeAmount = parseFloat(stake)
     
