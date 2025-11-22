@@ -69,8 +69,6 @@ export default function Games() {
     setSelectedGame(null)
   }
 
-  const formattedBalance = demoUSDT.toFixed(2)
-
   return (
     <div className="games-container">
       <div className="demo-banner" style={{ background: 'linear-gradient(135deg, #FFA726, #FF6F00)', padding: '12px 20px', borderRadius: '12px', textAlign: 'center', fontWeight: 'bold', marginBottom: '16px' }}>
