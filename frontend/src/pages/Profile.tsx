@@ -15,6 +15,7 @@ export default function Profile() {
   }
 
   const menuItems = [
+    { icon: '💰', label: 'Demo Wallet', action: () => navigate('/demo-wallet') },
     { icon: '📋', label: 'Transaction History', action: () => {} },
     { icon: '🎁', label: 'Referral Program', action: () => {} },
     { icon: '🎯', label: 'Daily Missions', action: () => {} },
