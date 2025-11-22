@@ -25,6 +25,7 @@ function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/games" element={<Games />} />
                 <Route path="/wallet" element={<Wallet />} />
+                <Route path="/demo-wallet" element={<DemoWallet />} />
                 <Route path="/profile" element={<Profile />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
