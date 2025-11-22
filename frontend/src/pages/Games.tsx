@@ -91,9 +91,7 @@ export default function Games() {
     setSelectedGame(null)
   }
 
-  const formattedBalance = usdtBalance
-    ? formatUnits(usdtBalance as bigint, usdtConfig?.decimals || 6)
-    : '0'
+  const formattedBalance = demoUSDT.toFixed(2)
 
   return (
     <div className="games-container">
