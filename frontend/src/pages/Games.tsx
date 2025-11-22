@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { useAccount, useWriteContract, useWaitForTransactionReceipt, useReadContract } from 'wagmi'
-import { parseUnits, formatUnits } from 'viem'
-import { USDT_CONTRACTS } from '../config/wagmi'
+import { useAccount } from 'wagmi'
+import { useDemo } from '../hooks/useDemo'
 import toast from 'react-hot-toast'
 import './Games.css'
 
