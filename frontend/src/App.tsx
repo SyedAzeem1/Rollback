@@ -9,6 +9,7 @@ import Home from './pages/Home'
 import Games from './pages/Games'
 import Wallet from './pages/Wallet'
 import Profile from './pages/Profile'
+import DemoWallet from './pages/DemoWallet'
 import '@rainbow-me/rainbowkit/styles.css'
 
 const queryClient = new QueryClient()
