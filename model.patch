@@ -1,449 +1,572 @@
-diff --git a/frontend/src/hooks/useDemo.ts b/frontend/src/hooks/useDemo.ts
-index 837b4e7..89bbe6c 100644
---- a/frontend/src/hooks/useDemo.ts
-+++ b/frontend/src/hooks/useDemo.ts
-@@ -54,6 +54,7 @@ export const useDemo = create<DemoState>()((
-     }),
-     {
-       name: 'demo-storage',
-+      storage: createJSONStorage(() => localStorage),
+diff --git a/frontend/src/pages/Games.tsx b/frontend/src/pages/Games.tsx
+index 3f34ee1..0d6ed9f 100644
+--- a/frontend/src/pages/Games.tsx
++++ b/frontend/src/pages/Games.tsx
+@@ -36,46 +36,48 @@ export default function Games() {
+   const [isPlaying, setIsPlaying] = useState(false)
+ 
+   const handlePlayGame = async (gameType: string) => {
+-    if (!address || !chainId || !usdtConfig) {
+-      toast.error('Please connect your wallet')
+-      return
+-    }
+-
+     const stakeAmount = parseFloat(stake)
+-    if (stakeAmount < 1 || stakeAmount > 1000) {
++    
++    if (isNaN(stakeAmount) || stakeAmount < 1 || stakeAmount > 1000) {
+       toast.error('Stake must be between 1 and 1000 USDT')
+       return
      }
-   )
- ))
-\ No newline at end of file
+ 
+-    try {
+-      const amount = parseUnits(stake, usdtConfig.decimals)
+-
+-      // Transfer USDT to treasury
+-      writeContract({
+-        address: usdtConfig.address,
+-        abi: USDT_ABI,
+-        functionName: 'transfer',
+-        args: [TREASURY_ADDRESS as `0x${string}`, amount],
+-      })
+-
+-      toast.loading('Processing transaction...')
+-    } catch (error) {
+-      console.error('Game play error:', error)
+-      toast.error('Failed to play game')
++    if (stakeAmount > demoUSDT) {
++      toast.error('Insufficient balance! Add more test USDT from Demo Wallet')
++      return
+     }
+-  }
+ 
+-  // Simulate game result when transaction confirms
+-  if (isSuccess && !gameResult) {
+-    const isWin = Math.random() > 0.5
+-    const payout = isWin ? parseFloat(stake) * 1.95 : 0
+-    const rbcEarned = isWin ? 0 : parseFloat(stake)
++    setIsPlaying(true)
++    toast.loading('Playing game...')
++
++    // Deduct stake first
++    deductDemoUSDT(stakeAmount)
++
++    // Simulate game delay
++    await new Promise(resolve => setTimeout(resolve, 2000))
++
++    // 70% house wins (30% player wins)
++    const isWin = Math.random() > 0.70
++    
++    let payout = 0
++    let rbcEarned = 0
++
++    if (isWin) {
++      // Player wins
++      payout = stakeAmount * (gameType === 'double_or_down' ? 1.95 : 1.8)
++      recordWin(payout)
++    } else {
++      // Player loses - convert to RBC
++      rbcEarned = stakeAmount
++      recordLoss(rbcEarned)
++    }
+ 
+     setGameResult({
+       result: isWin ? 'win' : 'loss',
+       payout,
+       rbcEarned,
+-      stake: parseFloat(stake),
++      stake: stakeAmount,
+     })
+ 
+     toast.dismiss()
+@@ -84,11 +86,12 @@ export default function Games() {
+     } else {
+       toast.success(`💪 ${rbcEarned.toFixed(2)} RBC added to your vault!`)
+     }
++    
++    setIsPlaying(false)
++    setSelectedGame(null)
+   }
+ 
+-  const formattedBalance = usdtBalance
+-    ? formatUnits(usdtBalance as bigint, usdtConfig?.decimals || 6)
+-    : '0'
++  const formattedBalance = demoUSDT.toFixed(2)
+ 
+   return (
+     <div className="games-container">
+@@ -97,7 +100,7 @@ export default function Games() {
+ 
+       <div className="balance-display">
+         <span>Your USDT Balance:</span>
+-        <strong>{parseFloat(formattedBalance).toFixed(2)} USDT</strong>
++        <strong>{formattedBalance} USDT</strong>
+       </div>
+ 
+       <div className="games-grid">
+@@ -156,9 +159,9 @@ export default function Games() {
+             <button
+               className="play-btn"
+               onClick={() => handlePlayGame(selectedGame)}
+-              disabled={isPending || isConfirming}
++              disabled={isPlaying}
+             >
+-              {isPending || isConfirming ? 'Processing...' : 'Play Now'}
++              {isPlaying ? 'Playing...' : 'Play Now'}
+             </button>
+           </div>
+         </div>
 diff --git a/model.patch b/model.patch
-index f7c66b9..e69de29 100644
+index 8a23ba6..e69de29 100644
 --- a/model.patch
 +++ b/model.patch
-@@ -1,431 +0,0 @@
--diff --git a/backend/server.py b/backend/server.py
--index a30e971..6718cff 100644
----- a/backend/server.py
--+++ b/backend/server.py
--@@ -112,6 +112,30 @@ class WithdrawRequest(BaseModel):
-- 
-- # ==================== HELPER FUNCTIONS ====================
-- 
--+def serialize_doc(doc):
--+    """Convert MongoDB document to JSON serializable format"""
--+    if doc is None:
--+        return None
--+    if isinstance(doc, list):
--+        return [serialize_doc(item) for item in doc]
--+    if isinstance(doc, dict):
--+        result = {}
--+        for key, value in doc.items():
--+            if key == '_id':
--+                continue  # Skip MongoDB _id field
--+            elif isinstance(value, ObjectId):
--+                result[key] = str(value)
--+            elif isinstance(value, datetime):
--+                result[key] = value.isoformat()
--+            elif isinstance(value, dict):
--+                result[key] = serialize_doc(value)
--+            elif isinstance(value, list):
--+                result[key] = serialize_doc(value)
--+            else:
--+                result[key] = value
--+        return result
--+    return doc
--+
-- def generate_referral_code():
--     return ''.join(random.choices(string.ascii_uppercase + string.digits, k=8))
-- 
--@@ -264,19 +288,19 @@ async def verify_otp(request: VerifyOTPRequest):
--     await initialize_daily_missions(user_data['id'])
--     
--     token = create_token(user_data['id'])
---    return {"success": True, "token": token, "user": user_data}
--+    return {"success": True, "token": token, "user": serialize_doc(user_data)}
-- 
-- # ==================== USER ROUTES ====================
-- 
-- @api_router.get("/user/profile")
-- async def get_profile(user: User = Depends(get_current_user)):
--     user_data = await db.users.find_one({"id": user.id})
---    return user_data
--+    return serialize_doc(user_data)
-- 
-- @api_router.get("/user/transactions")
-- async def get_transactions(user: User = Depends(get_current_user)):
--     transactions = await db.transactions.find({"user_id": user.id}).sort("timestamp", -1).limit(50).to_list(50)
---    return transactions
--+    return serialize_doc(transactions)
-- 
-- # ==================== WALLET ROUTES ====================
-- 
--@@ -462,7 +486,7 @@ async def spin_wheel(request: SpinWheelRequest, user: User = Depends(get_current
-- @api_router.get("/game/history")
-- async def game_history(user: User = Depends(get_current_user)):
--     games = await db.games.find({"user_id": user.id}).sort("timestamp", -1).limit(50).to_list(50)
---    return games
--+    return serialize_doc(games)
-- 
-- # ==================== MISSION ROUTES ====================
-- 
--@@ -470,7 +494,7 @@ async def game_history(user: User = Depends(get_current_user)):
-- async def get_daily_missions(user: User = Depends(get_current_user)):
--     today = datetime.utcnow().strftime('%Y-%m-%d')
--     missions = await db.missions.find({"user_id": user.id, "date": today}).to_list(100)
---    return missions
--+    return serialize_doc(missions)
-- 
-- # ==================== REFERRAL ROUTES ====================
-- 
--@@ -482,7 +506,7 @@ async def get_referral_stats(user: User = Depends(get_current_user)):
--         "referral_code": user.referral_code,
--         "total_referrals": len(referrals),
--         "total_earned": total_earned,
---        "referrals": referrals
--+        "referrals": serialize_doc(referrals)
+@@ -1,449 +0,0 @@
+-diff --git a/frontend/src/hooks/useDemo.ts b/frontend/src/hooks/useDemo.ts
+-index 837b4e7..89bbe6c 100644
+---- a/frontend/src/hooks/useDemo.ts
+-+++ b/frontend/src/hooks/useDemo.ts
+-@@ -54,6 +54,7 @@ export const useDemo = create<DemoState>()((
+-     }),
+-     {
+-       name: 'demo-storage',
+-+      storage: createJSONStorage(() => localStorage),
 -     }
-- 
-- # ==================== STATS ROUTES ====================
--diff --git a/debug_test.py b/debug_test.py
--new file mode 100644
--index 0000000..c47ad19
----- /dev/null
--+++ b/debug_test.py
--@@ -0,0 +1,41 @@
--+#!/usr/bin/env python3
--+import requests
--+import json
--+
--+BASE_URL = "https://playwithsafety.preview.emergentagent.com/api"
--+
--+# First, create a user and get token
--+print("1. Creating user...")
--+login_resp = requests.post(f"{BASE_URL}/auth/login", json={"phone": "9999999999"})
--+print(f"Login: {login_resp.status_code} - {login_resp.text}")
--+
--+otp_resp = requests.post(f"{BASE_URL}/auth/verify-otp", json={"phone": "9999999999", "otp": "123456"})
--+print(f"OTP: {otp_resp.status_code} - {otp_resp.text}")
--+
--+if otp_resp.status_code == 200:
--+    token = otp_resp.json()["token"]
--+    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
--+    
--+    print("\n2. Playing games to create losses...")
--+    for i in range(3):
--+        game_resp = requests.post(f"{BASE_URL}/game/play", 
--+                                json={"game_type": "double_or_down", "stake": 50}, 
--+                                headers=headers)
--+        print(f"Game {i+1}: {game_resp.status_code} - {game_resp.json() if game_resp.status_code == 200 else game_resp.text}")
--+    
--+    print("\n3. Testing recovery wheel...")
--+    wheel_resp = requests.post(f"{BASE_URL}/game/spin-wheel", json={}, headers=headers)
--+    print(f"Wheel: {wheel_resp.status_code} - {wheel_resp.text}")
--+    
--+    print("\n4. Testing edge cases...")
--+    # Invalid deposit
--+    invalid_deposit = requests.post(f"{BASE_URL}/wallet/deposit", json={"amount": 5}, headers=headers)
--+    print(f"Invalid deposit: {invalid_deposit.status_code} - {invalid_deposit.text}")
--+    
--+    # Invalid OTP
--+    invalid_otp = requests.post(f"{BASE_URL}/auth/verify-otp", json={"phone": "1234567890", "otp": "12345"})
--+    print(f"Invalid OTP: {invalid_otp.status_code} - {invalid_otp.text}")
--+    
--+    # Unauthorized access
--+    unauth = requests.get(f"{BASE_URL}/user/profile")
--+    print(f"Unauthorized: {unauth.status_code} - {unauth.text}")
+-   )
+- ))
 -\ No newline at end of file
--diff --git a/focused_test.py b/focused_test.py
--new file mode 100644
--index 0000000..35e6cf4
----- /dev/null
--+++ b/focused_test.py
--@@ -0,0 +1,80 @@
--+#!/usr/bin/env python3
--+"""
--+Focused test for specific failing scenarios
--+"""
--+
--+import requests
--+import json
--+import time
--+
--+BASE_URL = "https://playwithsafety.preview.emergentagent.com/api"
--+HEADERS = {"Content-Type": "application/json"}
--+
--+def test_edge_cases():
--+    print("=== Testing Edge Cases ===")
--+    
--+    # Test invalid OTP length
--+    response = requests.post(f"{BASE_URL}/auth/verify-otp", 
--+                           json={"phone": "9999999999", "otp": "12345"}, 
--+                           headers=HEADERS, timeout=10)
--+    print(f"Invalid OTP Length: {response.status_code} - {response.text}")
--+    
--+    # Test unauthorized access
--+    response = requests.get(f"{BASE_URL}/user/profile", headers=HEADERS, timeout=10)
--+    print(f"Unauthorized Access: {response.status_code} - {response.text}")
--+    
--+    # Create a user for authenticated tests
--+    requests.post(f"{BASE_URL}/auth/login", json={"phone": "8888888888"}, timeout=10)
--+    otp_resp = requests.post(f"{BASE_URL}/auth/verify-otp", 
--+                           json={"phone": "8888888888", "otp": "123456"}, 
--+                           timeout=10)
--+    
--+    if otp_resp.status_code == 200:
--+        token = otp_resp.json()["token"]
--+        auth_headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
--+        
--+        # Test invalid deposit
--+        response = requests.post(f"{BASE_URL}/wallet/deposit", 
--+                               json={"amount": 5}, 
--+                               headers=auth_headers, timeout=10)
--+        print(f"Invalid Deposit: {response.status_code} - {response.text}")
--+        
--+        # Test insufficient balance withdrawal
--+        response = requests.post(f"{BASE_URL}/wallet/withdraw", 
--+                               json={"amount": 100000}, 
--+                               headers=auth_headers, timeout=10)
--+        print(f"Insufficient Balance Withdraw: {response.status_code} - {response.text}")
--+        
--+        # Test invalid stake
--+        response = requests.post(f"{BASE_URL}/game/play", 
--+                               json={"game_type": "double_or_down", "stake": 5}, 
--+                               headers=auth_headers, timeout=10)
--+        print(f"Invalid Stake: {response.status_code} - {response.text}")
--+        
--+        # Test invalid game type
--+        response = requests.post(f"{BASE_URL}/game/play", 
--+                               json={"game_type": "invalid_game", "stake": 50}, 
--+                               headers=auth_headers, timeout=10)
--+        print(f"Invalid Game Type: {response.status_code} - {response.text}")
--+        
--+        # Test recovery wheel with losses
--+        print("\nCreating losses for wheel test...")
--+        for i in range(2):
--+            requests.post(f"{BASE_URL}/game/play", 
--+                        json={"game_type": "double_or_down", "stake": 50}, 
--+                        headers=auth_headers, timeout=10)
--+        
--+        # Test wheel spin
--+        response = requests.post(f"{BASE_URL}/game/spin-wheel", 
--+                               json={}, 
--+                               headers=auth_headers, timeout=10)
--+        print(f"Recovery Wheel Spin: {response.status_code} - {response.text}")
--+        
--+        # Test daily spin limit
--+        response = requests.post(f"{BASE_URL}/game/spin-wheel", 
--+                               json={}, 
--+                               headers=auth_headers, timeout=10)
--+        print(f"Daily Spin Limit: {response.status_code} - {response.text}")
--+
--+if __name__ == "__main__":
--+    test_edge_cases()
--\ No newline at end of file
--diff --git a/test_result.md b/test_result.md
--index 66d2571..6b32108 100644
----- a/test_result.md
--+++ b/test_result.md
--@@ -107,123 +107,153 @@ user_problem_statement: "Build RollBack MVP - Real-money gaming app with mock pa
-- backend:
--   - task: "User Authentication (Mock OTP)"
--     implemented: true
---    working: "NA"
--+    working: true
--     file: "/app/backend/server.py"
--     stuck_count: 0
--     priority: "high"
---    needs_retesting: true
--+    needs_retesting: false
--     status_history:
--       - working: "NA"
--         agent: "main"
--         comment: "Implemented phone-based login with mock OTP (any 6 digits work). JWT token generation and authentication middleware."
--+      - working: true
--+        agent: "testing"
--+        comment: "✅ TESTED: Login and OTP verification working correctly. Mock OTP accepts any 6-digit code. JWT tokens generated properly. Referral code signup working with bonuses (inviter gets 20% vault unlock, invitee gets 25 RBC). Proper validation for invalid OTP length."
--   
--   - task: "User Management & Profile"
--     implemented: true
---    working: "NA"
--+    working: true
--     file: "/app/backend/server.py"
--     stuck_count: 0
--     priority: "high"
---    needs_retesting: true
--+    needs_retesting: false
--     status_history:
--       - working: "NA"
--         agent: "main"
--         comment: "User model with phone, referral_code, cash/RBC balances, login streak tracking."
--+      - working: true
--+        agent: "testing"
--+        comment: "✅ TESTED: User profile endpoint working correctly. Returns all required fields (id, phone, referral_code, cash_balance, rbc_balance, etc.). Fixed ObjectId serialization issues. User transactions endpoint working properly."
--   
--   - task: "Mock Wallet (Deposit/Withdraw)"
--     implemented: true
---    working: "NA"
--+    working: true
--     file: "/app/backend/server.py"
--     stuck_count: 0
--     priority: "high"
---    needs_retesting: true
--+    needs_retesting: false
--     status_history:
--       - working: "NA"
--         agent: "main"
--         comment: "Mock deposit/withdraw endpoints. Users start with ₹1000 bonus. Transaction logging."
--+      - working: true
--+        agent: "testing"
--+        comment: "✅ TESTED: Deposit/withdraw working correctly. Tested deposits of ₹10, ₹500, ₹5000. Proper validation (min ₹10, max ₹100k for deposits, min ₹100 for withdrawals). Balance updates correctly. Insufficient balance validation working. Transaction logging functional."
--   
--   - task: "Game Engine - Double or Down"
--     implemented: true
---    working: "NA"
--+    working: true
--     file: "/app/backend/server.py"
--     stuck_count: 0
--     priority: "high"
---    needs_retesting: true
--+    needs_retesting: false
--     status_history:
--       - working: "NA"
--         agent: "main"
--         comment: "50% win rate, 1.95x payout on win, 100% RBC conversion on loss. Stakes ₹10-₹5000."
--+      - working: true
--+        agent: "testing"
--+        comment: "✅ TESTED: Double or Down game working correctly. Random win/loss outcomes, proper payouts (1.95x on win), 100% RBC conversion on loss. Stake validation (₹10-₹5000) working. Balance updates correctly. Mission progress tracking functional."
--   
--   - task: "Game Engine - Skill Battle"
--     implemented: true
---    working: "NA"
--+    working: true
--     file: "/app/backend/server.py"
--     stuck_count: 0
--     priority: "high"
---    needs_retesting: true
--+    needs_retesting: false
--     status_history:
--       - working: "NA"
--         agent: "main"
--         comment: "1v1 game simulation with 1.8x payout on win, 100% RBC on loss."
--+      - working: true
--+        agent: "testing"
--+        comment: "✅ TESTED: Skill Battle game working correctly. 1.8x payout on wins, 100% RBC conversion on losses. Proper balance updates and transaction logging. Game history tracking functional."
--   
--   - task: "Recovery Wheel"
--     implemented: true
---    working: "NA"
--+    working: true
--     file: "/app/backend/server.py"
--     stuck_count: 0
--     priority: "high"
---    needs_retesting: true
--+    needs_retesting: false
--     status_history:
--       - working: "NA"
--         agent: "main"
--         comment: "Daily spin mechanism unlocks 5-25% of locked vault. Converts to RBC."
--+      - working: true
--+        agent: "testing"
--+        comment: "✅ TESTED: Recovery wheel working correctly. Unlocks 5-25% of locked vault as expected. Daily spin limit enforced properly. RBC balance updates correctly. Requires losses in vault to function (proper validation)."
--   
--   - task: "RBC (RollBack Credits) System"
--     implemented: true
---    working: "NA"
--+    working: true
--     file: "/app/backend/server.py"
--     stuck_count: 0
--     priority: "high"
---    needs_retesting: true
--+    needs_retesting: false
--     status_history:
--       - working: "NA"
--         agent: "main"
--         comment: "Loss Vault tracking. 1 RBC = ₹1. Total losses tracked, vault unlocked via spins/missions."
--+      - working: true
--+        agent: "testing"
--+        comment: "✅ TESTED: RBC system working correctly. 1:1 conversion from losses to RBC. Vault stats endpoint shows total_losses, vault_unlocked, vault_locked, and unlock percentage. Proper tracking across games and wheel spins."
--   
--   - task: "Daily Missions System"
--     implemented: true
---    working: "NA"
--+    working: true
--     file: "/app/backend/server.py"
--     stuck_count: 0
--     priority: "medium"
---    needs_retesting: true
--+    needs_retesting: false
--     status_history:
--       - working: "NA"
--         agent: "main"
--         comment: "3 daily missions: play games, win games, login. Auto-rewards RBC on completion."
--+      - working: true
--+        agent: "testing"
--+        comment: "✅ TESTED: Daily missions working correctly. 3 missions initialized daily (play_games, win_games, login). Progress tracking functional. Auto-completion and RBC rewards working. Login mission auto-completed on login."
--   
--   - task: "Referral System"
--     implemented: true
---    working: "NA"
--+    working: true
--     file: "/app/backend/server.py"
--     stuck_count: 0
--     priority: "medium"
---    needs_retesting: true
--+    needs_retesting: false
--     status_history:
--       - working: "NA"
--         agent: "main"
--         comment: "Auto-generate referral codes. Inviter gets 20% vault unlock, invitee gets ₹25 RBC."
--+      - working: true
--+        agent: "testing"
--+        comment: "✅ TESTED: Referral system working correctly. Auto-generated referral codes. Invitee gets 25 RBC on signup. Inviter gets 20% vault unlock bonus. Referral stats endpoint shows total referrals and earnings. Referral tracking functional."
--   
--   - task: "Transaction Logging"
--     implemented: true
---    working: "NA"
--+    working: true
--     file: "/app/backend/server.py"
--     stuck_count: 0
--     priority: "medium"
---    needs_retesting: true
--+    needs_retesting: false
--     status_history:
--       - working: "NA"
--         agent: "main"
--         comment: "Complete transaction history for deposits, withdrawals, game wins/losses, wheel spins."
--+      - working: true
--+        agent: "testing"
--+        comment: "✅ TESTED: Transaction logging working correctly. All transactions recorded (deposits, withdrawals, game wins/losses, wheel spins). Transaction history endpoint returns properly formatted data with timestamps and descriptions."
-- 
-- frontend:
--   - task: "Authentication Flow"
--@@ -312,23 +342,18 @@ frontend:
-- 
-- metadata:
--   created_by: "main_agent"
---  version: "1.0"
---  test_sequence: 0
--+  version: "1.1"
--+  test_sequence: 1
--   run_ui: false
-- 
-- test_plan:
---  current_focus:
---    - "User Authentication (Mock OTP)"
---    - "Mock Wallet (Deposit/Withdraw)"
---    - "Game Engine - Double or Down"
---    - "Game Engine - Skill Battle"
---    - "Recovery Wheel"
---    - "RBC System"
---    - "Referral System"
--+  current_focus: []
--   stuck_tasks: []
---  test_all: true
--+  test_all: false
--   test_priority: "high_first"
-- 
-- agent_communication:
--   - agent: "main"
---    message: "RollBack MVP implementation complete. All core features implemented: Mock auth, wallet, 2 games (Double or Down, Skill Battle), Recovery Wheel, RBC system, missions, referrals. Ready for backend testing."
--\ No newline at end of file
--+    message: "RollBack MVP implementation complete. All core features implemented: Mock auth, wallet, 2 games (Double or Down, Skill Battle), Recovery Wheel, RBC system, missions, referrals. Ready for backend testing."
--+  - agent: "testing"
--+    message: "✅ BACKEND TESTING COMPLETE: All 9 backend tasks tested and working correctly. Fixed critical ObjectId serialization issues in MongoDB responses. All APIs functional: Authentication (with referral bonuses), User Profile, Wallet Operations, Both Game Engines, Recovery Wheel, RBC System, Daily Missions, Referral System, and Transaction Logging. Comprehensive validation testing passed. Created 4 test users and verified all core functionality. Backend is production-ready."
--\ No newline at end of file
+-diff --git a/model.patch b/model.patch
+-index f7c66b9..e69de29 100644
+---- a/model.patch
+-+++ b/model.patch
+-@@ -1,431 +0,0 @@
+--diff --git a/backend/server.py b/backend/server.py
+--index a30e971..6718cff 100644
+----- a/backend/server.py
+--+++ b/backend/server.py
+--@@ -112,6 +112,30 @@ class WithdrawRequest(BaseModel):
+-- 
+-- # ==================== HELPER FUNCTIONS ====================
+-- 
+--+def serialize_doc(doc):
+--+    """Convert MongoDB document to JSON serializable format"""
+--+    if doc is None:
+--+        return None
+--+    if isinstance(doc, list):
+--+        return [serialize_doc(item) for item in doc]
+--+    if isinstance(doc, dict):
+--+        result = {}
+--+        for key, value in doc.items():
+--+            if key == '_id':
+--+                continue  # Skip MongoDB _id field
+--+            elif isinstance(value, ObjectId):
+--+                result[key] = str(value)
+--+            elif isinstance(value, datetime):
+--+                result[key] = value.isoformat()
+--+            elif isinstance(value, dict):
+--+                result[key] = serialize_doc(value)
+--+            elif isinstance(value, list):
+--+                result[key] = serialize_doc(value)
+--+            else:
+--+                result[key] = value
+--+        return result
+--+    return doc
+--+
+-- def generate_referral_code():
+--     return ''.join(random.choices(string.ascii_uppercase + string.digits, k=8))
+-- 
+--@@ -264,19 +288,19 @@ async def verify_otp(request: VerifyOTPRequest):
+--     await initialize_daily_missions(user_data['id'])
+--     
+--     token = create_token(user_data['id'])
+---    return {"success": True, "token": token, "user": user_data}
+--+    return {"success": True, "token": token, "user": serialize_doc(user_data)}
+-- 
+-- # ==================== USER ROUTES ====================
+-- 
+-- @api_router.get("/user/profile")
+-- async def get_profile(user: User = Depends(get_current_user)):
+--     user_data = await db.users.find_one({"id": user.id})
+---    return user_data
+--+    return serialize_doc(user_data)
+-- 
+-- @api_router.get("/user/transactions")
+-- async def get_transactions(user: User = Depends(get_current_user)):
+--     transactions = await db.transactions.find({"user_id": user.id}).sort("timestamp", -1).limit(50).to_list(50)
+---    return transactions
+--+    return serialize_doc(transactions)
+-- 
+-- # ==================== WALLET ROUTES ====================
+-- 
+--@@ -462,7 +486,7 @@ async def spin_wheel(request: SpinWheelRequest, user: User = Depends(get_current
+-- @api_router.get("/game/history")
+-- async def game_history(user: User = Depends(get_current_user)):
+--     games = await db.games.find({"user_id": user.id}).sort("timestamp", -1).limit(50).to_list(50)
+---    return games
+--+    return serialize_doc(games)
+-- 
+-- # ==================== MISSION ROUTES ====================
+-- 
+--@@ -470,7 +494,7 @@ async def game_history(user: User = Depends(get_current_user)):
+-- async def get_daily_missions(user: User = Depends(get_current_user)):
+--     today = datetime.utcnow().strftime('%Y-%m-%d')
+--     missions = await db.missions.find({"user_id": user.id, "date": today}).to_list(100)
+---    return missions
+--+    return serialize_doc(missions)
+-- 
+-- # ==================== REFERRAL ROUTES ====================
+-- 
+--@@ -482,7 +506,7 @@ async def get_referral_stats(user: User = Depends(get_current_user)):
+--         "referral_code": user.referral_code,
+--         "total_referrals": len(referrals),
+--         "total_earned": total_earned,
+---        "referrals": referrals
+--+        "referrals": serialize_doc(referrals)
+--     }
+-- 
+-- # ==================== STATS ROUTES ====================
+--diff --git a/debug_test.py b/debug_test.py
+--new file mode 100644
+--index 0000000..c47ad19
+----- /dev/null
+--+++ b/debug_test.py
+--@@ -0,0 +1,41 @@
+--+#!/usr/bin/env python3
+--+import requests
+--+import json
+--+
+--+BASE_URL = "https://playwithsafety.preview.emergentagent.com/api"
+--+
+--+# First, create a user and get token
+--+print("1. Creating user...")
+--+login_resp = requests.post(f"{BASE_URL}/auth/login", json={"phone": "9999999999"})
+--+print(f"Login: {login_resp.status_code} - {login_resp.text}")
+--+
+--+otp_resp = requests.post(f"{BASE_URL}/auth/verify-otp", json={"phone": "9999999999", "otp": "123456"})
+--+print(f"OTP: {otp_resp.status_code} - {otp_resp.text}")
+--+
+--+if otp_resp.status_code == 200:
+--+    token = otp_resp.json()["token"]
+--+    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+--+    
+--+    print("\n2. Playing games to create losses...")
+--+    for i in range(3):
+--+        game_resp = requests.post(f"{BASE_URL}/game/play", 
+--+                                json={"game_type": "double_or_down", "stake": 50}, 
+--+                                headers=headers)
+--+        print(f"Game {i+1}: {game_resp.status_code} - {game_resp.json() if game_resp.status_code == 200 else game_resp.text}")
+--+    
+--+    print("\n3. Testing recovery wheel...")
+--+    wheel_resp = requests.post(f"{BASE_URL}/game/spin-wheel", json={}, headers=headers)
+--+    print(f"Wheel: {wheel_resp.status_code} - {wheel_resp.text}")
+--+    
+--+    print("\n4. Testing edge cases...")
+--+    # Invalid deposit
+--+    invalid_deposit = requests.post(f"{BASE_URL}/wallet/deposit", json={"amount": 5}, headers=headers)
+--+    print(f"Invalid deposit: {invalid_deposit.status_code} - {invalid_deposit.text}")
+--+    
+--+    # Invalid OTP
+--+    invalid_otp = requests.post(f"{BASE_URL}/auth/verify-otp", json={"phone": "1234567890", "otp": "12345"})
+--+    print(f"Invalid OTP: {invalid_otp.status_code} - {invalid_otp.text}")
+--+    
+--+    # Unauthorized access
+--+    unauth = requests.get(f"{BASE_URL}/user/profile")
+--+    print(f"Unauthorized: {unauth.status_code} - {unauth.text}")
+--\ No newline at end of file
+--diff --git a/focused_test.py b/focused_test.py
+--new file mode 100644
+--index 0000000..35e6cf4
+----- /dev/null
+--+++ b/focused_test.py
+--@@ -0,0 +1,80 @@
+--+#!/usr/bin/env python3
+--+"""
+--+Focused test for specific failing scenarios
+--+"""
+--+
+--+import requests
+--+import json
+--+import time
+--+
+--+BASE_URL = "https://playwithsafety.preview.emergentagent.com/api"
+--+HEADERS = {"Content-Type": "application/json"}
+--+
+--+def test_edge_cases():
+--+    print("=== Testing Edge Cases ===")
+--+    
+--+    # Test invalid OTP length
+--+    response = requests.post(f"{BASE_URL}/auth/verify-otp", 
+--+                           json={"phone": "9999999999", "otp": "12345"}, 
+--+                           headers=HEADERS, timeout=10)
+--+    print(f"Invalid OTP Length: {response.status_code} - {response.text}")
+--+    
+--+    # Test unauthorized access
+--+    response = requests.get(f"{BASE_URL}/user/profile", headers=HEADERS, timeout=10)
+--+    print(f"Unauthorized Access: {response.status_code} - {response.text}")
+--+    
+--+    # Create a user for authenticated tests
+--+    requests.post(f"{BASE_URL}/auth/login", json={"phone": "8888888888"}, timeout=10)
+--+    otp_resp = requests.post(f"{BASE_URL}/auth/verify-otp", 
+--+                           json={"phone": "8888888888", "otp": "123456"}, 
+--+                           timeout=10)
+--+    
+--+    if otp_resp.status_code == 200:
+--+        token = otp_resp.json()["token"]
+--+        auth_headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+--+        
+--+        # Test invalid deposit
+--+        response = requests.post(f"{BASE_URL}/wallet/deposit", 
+--+                               json={"amount": 5}, 
+--+                               headers=auth_headers, timeout=10)
+--+        print(f"Invalid Deposit: {response.status_code} - {response.text}")
+--+        
+--+        # Test insufficient balance withdrawal
+--+        response = requests.post(f"{BASE_URL}/wallet/withdraw", 
+--+                               json={"amount": 100000}, 
+--+                               headers=auth_headers, timeout=10)
+--+        print(f"Insufficient Balance Withdraw: {response.status_code} - {response.text}")
+--+        
+--+        # Test invalid stake
+--+        response = requests.post(f"{BASE_URL}/game/play", 
+--+                               json={"game_type": "double_or_down", "stake": 5}, 
+--+                               headers=auth_headers, timeout=10)
+--+        print(f"Invalid Stake: {response.status_code} - {response.text}")
+--+        
+--+        # Test invalid game type
+--+        response = requests.post(f"{BASE_URL}/game/play", 
+--+                               json={"game_type": "invalid_game", "stake": 50}, 
+--+                               headers=auth_headers, timeout=10)
+--+        print(f"Invalid Game Type: {response.status_code} - {response.text}")
+--+        
+--+        # Test recovery wheel with losses
+--+        print("\nCreating losses for wheel test...")
+--+        for i in range(2):
+--+            requests.post(f"{BASE_URL}/game/play", 
+--+                        json={"game_type": "double_or_down", "stake": 50}, 
+--+                        headers=auth_headers, timeout=10)
+--+        
+--+        # Test wheel spin
+--+        response = requests.post(f"{BASE_URL}/game/spin-wheel", 
+--+                               json={}, 
+--+                               headers=auth_headers, timeout=10)
+--+        print(f"Recovery Wheel Spin: {response.status_code} - {response.text}")
+--+        
+--+        # Test daily spin limit
+--+        response = requests.post(f"{BASE_URL}/game/spin-wheel", 
+--+                               json={}, 
+--+                               headers=auth_headers, timeout=10)
+--+        print(f"Daily Spin Limit: {response.status_code} - {response.text}")
+--+
+--+if __name__ == "__main__":
+--+    test_edge_cases()
+--\ No newline at end of file
+--diff --git a/test_result.md b/test_result.md
+--index 66d2571..6b32108 100644
+----- a/test_result.md
+--+++ b/test_result.md
+--@@ -107,123 +107,153 @@ user_problem_statement: "Build RollBack MVP - Real-money gaming app with mock pa
+-- backend:
+--   - task: "User Authentication (Mock OTP)"
+--     implemented: true
+---    working: "NA"
+--+    working: true
+--     file: "/app/backend/server.py"
+--     stuck_count: 0
+--     priority: "high"
+---    needs_retesting: true
+--+    needs_retesting: false
+--     status_history:
+--       - working: "NA"
+--         agent: "main"
+--         comment: "Implemented phone-based login with mock OTP (any 6 digits work). JWT token generation and authentication middleware."
+--+      - working: true
+--+        agent: "testing"
+--+        comment: "✅ TESTED: Login and OTP verification working correctly. Mock OTP accepts any 6-digit code. JWT tokens generated properly. Referral code signup working with bonuses (inviter gets 20% vault unlock, invitee gets 25 RBC). Proper validation for invalid OTP length."
+--   
+--   - task: "User Management & Profile"
+--     implemented: true
+---    working: "NA"
+--+    working: true
+--     file: "/app/backend/server.py"
+--     stuck_count: 0
+--     priority: "high"
+---    needs_retesting: true
+--+    needs_retesting: false
+--     status_history:
+--       - working: "NA"
+--         agent: "main"
+--         comment: "User model with phone, referral_code, cash/RBC balances, login streak tracking."
+--+      - working: true
+--+        agent: "testing"
+--+        comment: "✅ TESTED: User profile endpoint working correctly. Returns all required fields (id, phone, referral_code, cash_balance, rbc_balance, etc.). Fixed ObjectId serialization issues. User transactions endpoint working properly."
+--   
+--   - task: "Mock Wallet (Deposit/Withdraw)"
+--     implemented: true
+---    working: "NA"
+--+    working: true
+--     file: "/app/backend/server.py"
+--     stuck_count: 0
+--     priority: "high"
+---    needs_retesting: true
+--+    needs_retesting: false
+--     status_history:
+--       - working: "NA"
+--         agent: "main"
+--         comment: "Mock deposit/withdraw endpoints. Users start with ₹1000 bonus. Transaction logging."
+--+      - working: true
+--+        agent: "testing"
+--+        comment: "✅ TESTED: Deposit/withdraw working correctly. Tested deposits of ₹10, ₹500, ₹5000. Proper validation (min ₹10, max ₹100k for deposits, min ₹100 for withdrawals). Balance updates correctly. Insufficient balance validation working. Transaction logging functional."
+--   
+--   - task: "Game Engine - Double or Down"
+--     implemented: true
+---    working: "NA"
+--+    working: true
+--     file: "/app/backend/server.py"
+--     stuck_count: 0
+--     priority: "high"
+---    needs_retesting: true
+--+    needs_retesting: false
+--     status_history:
+--       - working: "NA"
+--         agent: "main"
+--         comment: "50% win rate, 1.95x payout on win, 100% RBC conversion on loss. Stakes ₹10-₹5000."
+--+      - working: true
+--+        agent: "testing"
+--+        comment: "✅ TESTED: Double or Down game working correctly. Random win/loss outcomes, proper payouts (1.95x on win), 100% RBC conversion on loss. Stake validation (₹10-₹5000) working. Balance updates correctly. Mission progress tracking functional."
+--   
+--   - task: "Game Engine - Skill Battle"
+--     implemented: true
+---    working: "NA"
+--+    working: true
+--     file: "/app/backend/server.py"
+--     stuck_count: 0
+--     priority: "high"
+---    needs_retesting: true
+--+    needs_retesting: false
+--     status_history:
+--       - working: "NA"
+--         agent: "main"
+--         comment: "1v1 game simulation with 1.8x payout on win, 100% RBC on loss."
+--+      - working: true
+--+        agent: "testing"
+--+        comment: "✅ TESTED: Skill Battle game working correctly. 1.8x payout on wins, 100% RBC conversion on losses. Proper balance updates and transaction logging. Game history tracking functional."
+--   
+--   - task: "Recovery Wheel"
+--     implemented: true
+---    working: "NA"
+--+    working: true
+--     file: "/app/backend/server.py"
+--     stuck_count: 0
+--     priority: "high"
+---    needs_retesting: true
+--+    needs_retesting: false
+--     status_history:
+--       - working: "NA"
+--         agent: "main"
+--         comment: "Daily spin mechanism unlocks 5-25% of locked vault. Converts to RBC."
+--+      - working: true
+--+        agent: "testing"
+--+        comment: "✅ TESTED: Recovery wheel working correctly. Unlocks 5-25% of locked vault as expected. Daily spin limit enforced properly. RBC balance updates correctly. Requires losses in vault to function (proper validation)."
+--   
+--   - task: "RBC (RollBack Credits) System"
+--     implemented: true
+---    working: "NA"
+--+    working: true
+--     file: "/app/backend/server.py"
+--     stuck_count: 0
+--     priority: "high"
+---    needs_retesting: true
+--+    needs_retesting: false
+--     status_history:
+--       - working: "NA"
+--         agent: "main"
+--         comment: "Loss Vault tracking. 1 RBC = ₹1. Total losses tracked, vault unlocked via spins/missions."
+--+      - working: true
+--+        agent: "testing"
+--+        comment: "✅ TESTED: RBC system working correctly. 1:1 conversion from losses to RBC. Vault stats endpoint shows total_losses, vault_unlocked, vault_locked, and unlock percentage. Proper tracking across games and wheel spins."
+--   
+--   - task: "Daily Missions System"
+--     implemented: true
+---    working: "NA"
+--+    working: true
+--     file: "/app/backend/server.py"
+--     stuck_count: 0
+--     priority: "medium"
+---    needs_retesting: true
+--+    needs_retesting: false
+--     status_history:
+--       - working: "NA"
+--         agent: "main"
+--         comment: "3 daily missions: play games, win games, login. Auto-rewards RBC on completion."
+--+      - working: true
+--+        agent: "testing"
+--+        comment: "✅ TESTED: Daily missions working correctly. 3 missions initialized daily (play_games, win_games, login). Progress tracking functional. Auto-completion and RBC rewards working. Login mission auto-completed on login."
+--   
+--   - task: "Referral System"
+--     implemented: true
+---    working: "NA"
+--+    working: true
+--     file: "/app/backend/server.py"
+--     stuck_count: 0
+--     priority: "medium"
+---    needs_retesting: true
+--+    needs_retesting: false
+--     status_history:
+--       - working: "NA"
+--         agent: "main"
+--         comment: "Auto-generate referral codes. Inviter gets 20% vault unlock, invitee gets ₹25 RBC."
+--+      - working: true
+--+        agent: "testing"
+--+        comment: "✅ TESTED: Referral system working correctly. Auto-generated referral codes. Invitee gets 25 RBC on signup. Inviter gets 20% vault unlock bonus. Referral stats endpoint shows total referrals and earnings. Referral tracking functional."
+--   
+--   - task: "Transaction Logging"
+--     implemented: true
+---    working: "NA"
+--+    working: true
+--     file: "/app/backend/server.py"
+--     stuck_count: 0
+--     priority: "medium"
+---    needs_retesting: true
+--+    needs_retesting: false
+--     status_history:
+--       - working: "NA"
+--         agent: "main"
+--         comment: "Complete transaction history for deposits, withdrawals, game wins/losses, wheel spins."
+--+      - working: true
+--+        agent: "testing"
+--+        comment: "✅ TESTED: Transaction logging working correctly. All transactions recorded (deposits, withdrawals, game wins/losses, wheel spins). Transaction history endpoint returns properly formatted data with timestamps and descriptions."
+-- 
+-- frontend:
+--   - task: "Authentication Flow"
+--@@ -312,23 +342,18 @@ frontend:
+-- 
+-- metadata:
+--   created_by: "main_agent"
+---  version: "1.0"
+---  test_sequence: 0
+--+  version: "1.1"
+--+  test_sequence: 1
+--   run_ui: false
+-- 
+-- test_plan:
+---  current_focus:
+---    - "User Authentication (Mock OTP)"
+---    - "Mock Wallet (Deposit/Withdraw)"
+---    - "Game Engine - Double or Down"
+---    - "Game Engine - Skill Battle"
+---    - "Recovery Wheel"
+---    - "RBC System"
+---    - "Referral System"
+--+  current_focus: []
+--   stuck_tasks: []
+---  test_all: true
+--+  test_all: false
+--   test_priority: "high_first"
+-- 
+-- agent_communication:
+--   - agent: "main"
+---    message: "RollBack MVP implementation complete. All core features implemented: Mock auth, wallet, 2 games (Double or Down, Skill Battle), Recovery Wheel, RBC system, missions, referrals. Ready for backend testing."
+--\ No newline at end of file
+--+    message: "RollBack MVP implementation complete. All core features implemented: Mock auth, wallet, 2 games (Double or Down, Skill Battle), Recovery Wheel, RBC system, missions, referrals. Ready for backend testing."
+--+  - agent: "testing"
+--+    message: "✅ BACKEND TESTING COMPLETE: All 9 backend tasks tested and working correctly. Fixed critical ObjectId serialization issues in MongoDB responses. All APIs functional: Authentication (with referral bonuses), User Profile, Wallet Operations, Both Game Engines, Recovery Wheel, RBC System, Daily Missions, Referral System, and Transaction Logging. Comprehensive validation testing passed. Created 4 test users and verified all core functionality. Backend is production-ready."
+--\ No newline at end of file
