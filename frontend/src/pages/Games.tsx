@@ -29,25 +29,12 @@ const USDT_ABI = [
 const TREASURY_ADDRESS = '0x742d35Cc6634C0532925a3b844C8db86fB5C4A7E'
 
 export default function Games() {
-  const { address, chainId } = useAccount()
+  const { address } = useAccount()
+  const { demoUSDT, deductDemoUSDT, recordWin, recordLoss } = useDemo()
   const [selectedGame, setSelectedGame] = useState<string | null>(null)
   const [stake, setStake] = useState('10')
   const [gameResult, setGameResult] = useState<any>(null)
-
-  const usdtConfig = chainId ? USDT_CONTRACTS[chainId] : null
-
-  const { data: usdtBalance } = useReadContract({
-    address: usdtConfig?.address,
-    abi: USDT_ABI,
-    functionName: 'balanceOf',
-    args: address ? [address] : undefined,
-  })
-
-  const { writeContract, data: hash, isPending } = useWriteContract()
-
-  const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({
-    hash,
-  })
+  const [isPlaying, setIsPlaying] = useState(false)
 
   const handlePlayGame = async (gameType: string) => {
     if (!address || !chainId || !usdtConfig) {
