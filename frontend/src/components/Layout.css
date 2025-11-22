@@ -1,0 +1,108 @@
+.layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--dark-navy);
+}
+
+.header {
+  background: var(--card);
+  border-bottom: 2px solid var(--primary);
+  padding: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo h1 {
+  font-size: 32px;
+  font-weight: bold;
+  color: var(--primary);
+  margin: 0;
+}
+
+.logo .tagline {
+  font-size: 14px;
+  color: var(--secondary);
+}
+
+.main-content {
+  flex: 1;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 16px 80px 16px;
+}
+
+.connect-prompt {
+  text-align: center;
+  padding: 80px 20px;
+}
+
+.connect-prompt h2 {
+  font-size: 32px;
+  margin-bottom: 16px;
+}
+
+.connect-prompt p {
+  font-size: 18px;
+  color: var(--gray);
+  margin-bottom: 32px;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--card);
+  border-top: 1px solid var(--primary);
+  display: flex;
+  justify-content: space-around;
+  padding: 12px 0;
+  z-index: 100;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: var(--gray);
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: all 0.3s;
+}
+
+.nav-item.active {
+  color: var(--primary);
+  background: rgba(34, 76, 255, 0.1);
+}
+
+.nav-icon {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+.nav-label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .main-content {
+    padding: 16px 12px 80px 12px;
+  }
+  
+  .logo h1 {
+    font-size: 24px;
+  }
+}
