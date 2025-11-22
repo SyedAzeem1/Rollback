@@ -71,12 +71,17 @@ export default function Games() {
 
   return (
     <div className="games-container">
+      <div className="demo-banner" style={{ background: 'linear-gradient(135deg, #FFA726, #FF6F00)', padding: '12px 20px', borderRadius: '12px', textAlign: 'center', fontWeight: 'bold', marginBottom: '16px' }}>
+        🎮 DEMO MODE - Playing with Virtual Credits (No Real Money)
+      </div>
+
       <h1>🎮 Games</h1>
-      <p className="subtitle">Play with USDT. Win Cash. Lose Nothing.</p>
+      <p className="subtitle">Play with Demo USDT. Win Virtual Cash. Lose Nothing.</p>
 
       <div className="balance-display">
-        <span>Your USDT Balance:</span>
+        <span>Your Demo USDT Balance:</span>
         <strong>{formattedBalance} USDT</strong>
+        <span style={{ fontSize: '12px', color: '#12FF84', marginLeft: '8px' }}>(Test Money)</span>
       </div>
 
       <div className="games-grid">
