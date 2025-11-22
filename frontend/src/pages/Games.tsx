@@ -159,9 +159,9 @@ export default function Games() {
             <button
               className="play-btn"
               onClick={() => handlePlayGame(selectedGame)}
-              disabled={isPending || isConfirming}
+              disabled={isPlaying}
             >
-              {isPending || isConfirming ? 'Processing...' : 'Play Now'}
+              {isPlaying ? 'Playing...' : 'Play Now'}
             </button>
           </div>
         </div>
