@@ -4,31 +4,7 @@ import { useDemo } from '../hooks/useDemo'
 import toast from 'react-hot-toast'
 import './Games.css'
 
-const USDT_ABI = [
-  {
-    constant: false,
-    inputs: [
-      { name: '_to', type: 'address' },
-      { name: '_value', type: 'uint256' },
-    ],
-    name: 'transfer',
-    outputs: [{ name: '', type: 'bool' }],
-    type: 'function',
-  },
-  {
-    constant: true,
-    inputs: [{ name: '_owner', type: 'address' }],
-    name: 'balanceOf',
-    outputs: [{ name: 'balance', type: 'uint256' }],
-    type: 'function',
-  },
-] as const
-
-// Game treasury address (replace with your actual address)
-const TREASURY_ADDRESS = '0x742d35Cc6634C0532925a3b844C8db86fB5C4A7E'
-
 export default function Games() {
-  const { address } = useAccount()
   const { demoUSDT, deductDemoUSDT, recordWin, recordLoss } = useDemo()
   const [selectedGame, setSelectedGame] = useState<string | null>(null)
   const [stake, setStake] = useState('10')
