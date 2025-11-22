@@ -1,0 +1,277 @@
+.games-container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.games-container h1 {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  font-size: 18px;
+  color: var(--gray);
+  margin-bottom: 24px;
+}
+
+.balance-display {
+  background: var(--card);
+  padding: 20px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  border: 2px solid var(--primary);
+}
+
+.balance-display strong {
+  font-size: 24px;
+  color: var(--secondary);
+}
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.game-card {
+  background: linear-gradient(135deg, var(--primary), #1a3abf);
+  padding: 32px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 40px rgba(34, 76, 255, 0.4);
+}
+
+.game-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+}
+
+.game-card h3 {
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.game-card p {
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 16px;
+  flex-grow: 1;
+}
+
+.game-badge {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  align-self: flex-start;
+}
+
+.game-modal-overlay, .result-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.game-modal, .result-modal {
+  background: var(--card);
+  padding: 32px;
+  border-radius: 24px;
+  max-width: 500px;
+  width: 100%;
+  position: relative;
+}
+
+.close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 32px;
+  cursor: pointer;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: background 0.3s;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.game-modal h2 {
+  font-size: 28px;
+  margin-bottom: 12px;
+}
+
+.game-description {
+  color: var(--gray);
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+
+.stake-input-container {
+  margin-bottom: 24px;
+}
+
+.stake-input-container label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.stake-input-container input {
+  width: 100%;
+  padding: 16px;
+  font-size: 20px;
+  text-align: center;
+}
+
+.preset-stakes {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.preset-btn {
+  flex: 1;
+  padding: 12px;
+  background: var(--card-dark);
+  border: 2px solid var(--gray);
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+
+.preset-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.play-btn {
+  width: 100%;
+  padding: 16px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.play-btn:hover:not(:disabled) {
+  background: #1a3abf;
+  transform: translateY(-2px);
+}
+
+.play-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.result-modal {
+  text-align: center;
+}
+
+.result-icon {
+  font-size: 80px;
+  margin-bottom: 16px;
+}
+
+.result-icon.win {
+  animation: bounce 0.5s ease-in-out;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+.result-modal h2 {
+  font-size: 32px;
+  margin-bottom: 16px;
+}
+
+.result-amount {
+  font-size: 48px;
+  font-weight: bold;
+  color: var(--secondary);
+  margin-bottom: 16px;
+}
+
+.result-message {
+  color: var(--gray);
+  margin-bottom: 24px;
+  font-size: 16px;
+}
+
+.result-btn {
+  padding: 16px 48px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.result-btn:hover {
+  background: #1a3abf;
+}
+
+.info-box {
+  background: var(--card);
+  padding: 24px;
+  border-radius: 16px;
+  border-left: 4px solid var(--secondary);
+}
+
+.info-box h4 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.info-box p {
+  color: var(--gray);
+  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+  .games-container h1 {
+    font-size: 36px;
+  }
+  
+  .games-grid {
+    grid-template-columns: 1fr;
+  }
+}
