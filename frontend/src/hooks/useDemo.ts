@@ -54,6 +54,7 @@ export const useDemo = create<DemoState>()((
     }),
     {
       name: 'demo-storage',
+      storage: createJSONStorage(() => localStorage),
     }
   )
 ))
