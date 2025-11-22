@@ -32,15 +32,7 @@ export default function Layout({ children }: LayoutProps) {
       </header>
 
       <main className="main-content">
-        {!isConnected && location.pathname !== '/' ? (
-          <div className="connect-prompt">
-            <h2>🔒 Connect Your Wallet</h2>
-            <p>Please connect your wallet to access this page</p>
-            <ConnectButton />
-          </div>
-        ) : (
-          children
-        )}
+        {children}
       </main>
 
       <nav className="bottom-nav">
